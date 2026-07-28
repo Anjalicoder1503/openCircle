@@ -1,0 +1,263 @@
+.community-page {
+  background: #f6f7f8;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* ===========================
+   Banner
+=========================== */
+
+.community-cover {
+  width: 100%;
+  height: 260px;
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(135deg, #2563eb, #3b82f6, #60a5fa);
+}
+
+.cover-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+/* ===========================
+   Header
+=========================== */
+
+.community-header {
+  width: 95%;
+  margin: -55px auto 30px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 24px 30px;
+  border: 1px solid #e5e7eb;
+
+  display: flex;
+  align-items: center;
+  gap: 25px;
+
+  position: relative;
+  z-index: 10;
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.community-logo {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #fff;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 42px;
+  font-weight: 700;
+
+  border: 5px solid #fff;
+  flex-shrink: 0;
+}
+
+.community-details {
+  flex: 1;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.community-details h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.community-details p {
+  margin: 10px 0 18px;
+  color: #6b7280;
+}
+
+.community-meta {
+  display: flex;
+  gap: 25px;
+}
+
+.community-meta span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #374151;
+  font-weight: 500;
+}
+
+.community-meta svg {
+  color: #2563eb;
+}
+
+.join-btn {
+  padding: 10px 28px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* ===========================
+   Section
+=========================== */
+
+.section-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 20px;
+}
+
+/* ===========================
+   Empty Card
+=========================== */
+
+.empty-card {
+  border: none;
+  border-radius: 16px;
+}
+
+.empty-card .card-body {
+  padding: 60px;
+  text-align: center;
+}
+
+.empty-card h5 {
+  font-weight: 700;
+}
+
+.empty-card p {
+  color: #6b7280;
+}
+
+/* ===========================
+   About Card
+=========================== */
+
+.about-card {
+  border: none;
+  border-radius: 16px;
+  position: sticky;
+  top: 90px;
+
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+}
+
+.about-card .card-body {
+  padding: 24px;
+}
+
+.about-card h5 {
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.about-card p {
+  color: #6b7280;
+  margin-bottom: 24px;
+}
+
+.about-item {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+
+  padding: 15px 0;
+
+  border-top: 1px solid #eef2f7;
+}
+
+.about-item:first-of-type {
+  border-top: none;
+}
+
+.about-item svg {
+  font-size: 22px;
+  color: #2563eb;
+}
+
+.about-item small {
+  display: block;
+  color: #6b7280;
+}
+
+.about-item strong {
+  color: #111827;
+}
+
+/* ===========================
+   Responsive
+=========================== */
+
+@media (max-width: 992px) {
+
+  .community-header {
+    flex-direction: column;
+    text-align: center;
+    width: 100%;
+    margin-top: -40px;
+  }
+
+  .community-details {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .community-meta {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .join-btn {
+    width: 100%;
+  }
+
+  .about-card {
+    position: static;
+    margin-top: 20px;
+  }
+
+}
+
+@media (max-width: 768px) {
+
+  .community-page {
+    padding: 15px;
+  }
+
+  .community-cover {
+    height: 180px;
+  }
+
+  .community-header {
+    margin-top: -35px;
+    padding: 20px;
+  }
+
+  .community-logo {
+    width: 80px;
+    height: 80px;
+    font-size: 30px;
+  }
+
+  .community-details h2 {
+    font-size: 26px;
+  }
+
+  .community-meta {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+}

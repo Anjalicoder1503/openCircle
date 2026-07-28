@@ -1,0 +1,30 @@
+.right-sidebar {
+  position: sticky;
+  top: 80px;
+  padding: 16px;
+}
+
+.sidebar-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+
+.sidebar-card .card-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.list-group-item {
+  border: none;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.list-group-item:hover {
+  background-color: #f8f9fa;
+}
+
+.sidebar-card .btn {
+  border-radius: 8px;
+}

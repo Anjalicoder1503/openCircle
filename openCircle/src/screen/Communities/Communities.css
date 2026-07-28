@@ -1,0 +1,10 @@
+.communities-page{
+  max-width: 850px;
+  margin: auto;
+  padding: 20px 0;
+}
+
+.communities-page h3{
+  font-weight: 700;
+  margin-bottom: 25px;
+}

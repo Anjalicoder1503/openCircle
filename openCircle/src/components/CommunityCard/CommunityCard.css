@@ -1,0 +1,27 @@
+.community-card{
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.community-card:hover{
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.community-card h5{
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.community-card p{
+  margin: 0;
+  color: #6c757d;
+}
+
+.community-card .btn{
+  border-radius: 20px;
+  padding: 6px 18px;
+}
