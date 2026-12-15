@@ -5,15 +5,22 @@ export const PostContext = createContext();
 
 export const PostProvider = ({ children }) => {
   const [posts, setPosts] = useState([]);
+
   const [loading, setLoading] = useState(true);
 
+  // ==========================
+  // GET POSTS
+  // ==========================
+
   const fetchPosts = async (params = {}) => {
-    setLoading(true);
     try {
+      setLoading(true);
+
       const data = await api.getPosts(params);
-      setPosts(data);
+
+      setPosts(data || []);
     } catch (error) {
-      console.warn("Error fetching posts:", error);
+      console.log("Fetch posts error:", error);
     } finally {
       setLoading(false);
     }
@@ -23,73 +30,174 @@ export const PostProvider = ({ children }) => {
     fetchPosts();
   }, []);
 
-  const addPost = async (newPostData) => {
+  // ==========================
+  // GET SINGLE POST
+  // ==========================
+
+  const getPostById = (id) => {
+    return posts.find((post) => String(post._id || post.id) === String(id));
+  };
+
+  // ==========================
+  // CREATE POST
+  // ==========================
+
+  const addPost = async (postData) => {
     try {
-      const createdPost = await api.createPost(newPostData);
-      setPosts((prev) => [createdPost, ...prev]);
-      return createdPost;
+      const newPost = await api.createPost(postData);
+
+      setPosts((prev) => [newPost, ...prev]);
+
+      return newPost;
     } catch (error) {
-      console.error("Failed to add post:", error);
+      console.log("Create post error:", error);
+
       throw error;
     }
   };
 
-  const getPostById = (id) => {
-    return posts.find((post) => String(post.id || post._id) === String(id));
+  // ==========================
+  // UPDATE POST STATE
+  // ==========================
+
+  const updatePost = (updatedPost) => {
+    setPosts((prev) =>
+      prev.map((post) =>
+        String(post._id || post.id) ===
+        String(updatedPost._id || updatedPost.id)
+          ? updatedPost
+          : post,
+      ),
+    );
   };
 
+  // ==========================
+  // VOTE POST
+  // ==========================
+
   const votePost = async (id, type) => {
-    // Optimistic UI update
+    let previousPosts = posts;
+
+    // Optimistic update
+
     setPosts((prev) =>
       prev.map((post) => {
-        if (String(post.id || post._id) !== String(id)) return post;
+        if (String(post._id || post.id) !== String(id)) {
+          return post;
+        }
 
-        let votes = post.votes;
+        let votes = post.votes || 0;
+
         let userVote = post.userVote;
 
         if (type === "up") {
           if (userVote === "up") {
-            votes -= 1;
+            votes--;
+
             userVote = null;
           } else if (userVote === "down") {
             votes += 2;
+
             userVote = "up";
           } else {
-            votes += 1;
+            votes++;
+
             userVote = "up";
           }
-        } else if (type === "down") {
+        }
+
+        if (type === "down") {
           if (userVote === "down") {
-            votes += 1;
+            votes++;
+
             userVote = null;
           } else if (userVote === "up") {
             votes -= 2;
+
             userVote = "down";
           } else {
-            votes -= 1;
+            votes--;
+
             userVote = "down";
           }
         }
 
-        return { ...post, votes, userVote };
-      })
+        return {
+          ...post,
+
+          votes,
+
+          userVote,
+        };
+      }),
     );
 
     try {
-      await api.votePost(id, type);
+      const updated = await api.votePost(id, type);
+
+      if (updated) {
+        updatePost(updated);
+      }
     } catch (error) {
-      console.warn("Vote API sync error:", error);
+      console.log("Vote error:", error);
+
+      // rollback
+
+      setPosts(previousPosts);
     }
   };
 
-  const toggleSavePost = (id) => {
-    setPosts((prevPosts) =>
-      prevPosts.map((post) =>
-        String(post.id || post._id) === String(id)
-          ? { ...post, isSaved: !post.isSaved }
-          : post
-      )
+  // ==========================
+  // SAVE POST
+  // ==========================
+
+  const toggleSavePost = async (id) => {
+    setPosts((prev) =>
+      prev.map((post) =>
+        String(post._id || post.id) === String(id)
+          ? {
+              ...post,
+              isSaved: !post.isSaved,
+            }
+          : post,
+      ),
     );
+
+    try {
+      await api.savePost(id);
+    } catch (error) {
+      console.log("Save error:", error);
+    }
+  };
+  // ==========================
+  // DELETE POST
+  // ==========================
+
+  const deletePost = async (id) => {
+    try {
+      await api.deletePost(id);
+      setPosts((prev) =>
+        prev.filter((post) => String(post._id || post.id) !== String(id))
+      );
+    } catch (error) {
+      console.log("Delete post error:", error);
+      throw error;
+    }
+  };
+
+  // ==========================
+  // EDIT POST
+  // ==========================
+
+  const editPost = async (id, postData) => {
+    try {
+      const updated = await api.updatePost(id, postData);
+      updatePost(updated);
+      return updated;
+    } catch (error) {
+      console.log("Edit post error:", error);
+      throw error;
+    }
   };
 
   return (
@@ -98,8 +206,11 @@ export const PostProvider = ({ children }) => {
         posts,
         loading,
         fetchPosts,
-        addPost,
         getPostById,
+        addPost,
+        editPost,
+        updatePost,
+        deletePost,
         votePost,
         toggleSavePost,
       }}
@@ -108,3 +219,4 @@ export const PostProvider = ({ children }) => {
     </PostContext.Provider>
   );
 };
+

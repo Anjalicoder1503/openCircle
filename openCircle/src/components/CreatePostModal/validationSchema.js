@@ -17,8 +17,23 @@ export const createPostSchema = Yup.object({
     .required("Description is required")
     .min(10, "Description must contain at least 10 characters"),
 
-  image: Yup.string()
+  postType: Yup.string()
+    .oneOf(["text", "image", "video", "link"])
+    .required("Post type is required"),
+
+  link: Yup.string()
     .trim()
-    .url("Enter a valid image URL")
-    .nullable()
+    .when("postType", {
+      is: "link",
+      then: (schema) =>
+        schema
+          .required("Link is required")
+          .url("Enter a valid URL"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+
+  flair: Yup.string()
+    .trim()
+    .required("Flair is required"),
 });
+

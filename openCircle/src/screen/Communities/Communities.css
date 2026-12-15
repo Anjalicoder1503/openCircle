@@ -1,10 +1,27 @@
-.communities-page{
+.communities-page {
   max-width: 850px;
+
   margin: auto;
-  padding: 20px 0;
 }
 
-.communities-page h3{
+.communities-page h2 {
+  color: #111827;
+
   font-weight: 700;
-  margin-bottom: 25px;
+}
+
+.community-search {
+  height: 45px;
+
+  border-radius: 25px;
+
+  padding-left: 20px;
+
+  border: 1px solid #ddd;
+}
+
+.community-search:focus {
+  box-shadow: 0 0 0 0.2rem rgba(91, 95, 238, 0.15);
+
+  border-color: #5b5fee;
 }

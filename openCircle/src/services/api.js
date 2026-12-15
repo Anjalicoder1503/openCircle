@@ -1,35 +1,48 @@
 const API_BASE_URL = "http://localhost:5000/api";
 
-const getAuthHeaders = () => {
+const getAuthHeaders = (isFormData = false) => {
   const token = localStorage.getItem("token");
   return {
-    "Content-Type": "application/json",
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 };
 
+const handleResponse = async (res) => {
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || "Something went wrong");
+  }
+  return data;
+};
+
 export const api = {
-  // Auth API
-  sendOtp: async (email) => {
-    const res = await fetch(`${API_BASE_URL}/auth/send-otp`, {
+  // AUTH
+  sendRegisterOTP: async (email) => {
+    const res = await fetch(`${API_BASE_URL}/auth/send-register-otp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || "Failed to send OTP");
-    return data;
+    return handleResponse(res);
   },
 
-  verifyOtp: async (email, otp) => {
-    const res = await fetch(`${API_BASE_URL}/auth/verify-otp`, {
+  resendRegisterOTP: async (email) => {
+    const res = await fetch(`${API_BASE_URL}/auth/resend-register-otp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, otp }),
+      body: JSON.stringify({ email }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || "OTP verification failed");
-    return data;
+    return handleResponse(res);
+  },
+
+  register: async (username, email, password, otp) => {
+    const res = await fetch(`${API_BASE_URL}/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, email, password, otp }),
+    });
+    return handleResponse(res);
   },
 
   login: async (email, password) => {
@@ -38,53 +51,103 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || "Login failed");
-    return data;
+    return handleResponse(res);
   },
 
-  register: async (username, email, password) => {
-    const res = await fetch(`${API_BASE_URL}/auth/register`, {
+  sendForgotOTP: async (email) => {
+    const res = await fetch(`${API_BASE_URL}/auth/forgot-password/send-otp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, email, password }),
+      body: JSON.stringify({ email }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || "Registration failed");
-    return data;
+    return handleResponse(res);
+  },
+
+  resendForgotOTP: async (email) => {
+    const res = await fetch(`${API_BASE_URL}/auth/forgot-password/resend-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    return handleResponse(res);
+  },
+
+  verifyForgotOTP: async (email, otp) => {
+    const res = await fetch(`${API_BASE_URL}/auth/forgot-password/verify-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, otp }),
+    });
+    return handleResponse(res);
+  },
+
+  resetPassword: async (email, password) => {
+    const res = await fetch(`${API_BASE_URL}/auth/forgot-password/reset`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    return handleResponse(res);
   },
 
   getMe: async () => {
     const res = await fetch(`${API_BASE_URL}/auth/me`, {
       headers: getAuthHeaders(),
     });
-    if (!res.ok) return null;
-    return await res.json();
+    return handleResponse(res);
   },
 
-  // Posts API
+  updateProfile: async (data) => {
+    const isFormData = data instanceof FormData;
+    const res = await fetch(`${API_BASE_URL}/auth/profile`, {
+      method: "PUT",
+      headers: getAuthHeaders(isFormData),
+      body: isFormData ? data : JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
+
+  // POSTS
   getPosts: async (params = {}) => {
     const query = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE_URL}/posts?${query}`);
-    if (!res.ok) throw new Error("Failed to load posts");
-    return await res.json();
+    const res = await fetch(`${API_BASE_URL}/posts?${query}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
   },
 
   getPostById: async (id) => {
-    const res = await fetch(`${API_BASE_URL}/posts/${id}`);
-    if (!res.ok) throw new Error("Failed to load post");
-    return await res.json();
+    const res = await fetch(`${API_BASE_URL}/posts/${id}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
   },
 
-  createPost: async (postData) => {
+  createPost: async (formData) => {
     const res = await fetch(`${API_BASE_URL}/posts`, {
       method: "POST",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(postData),
+      headers: getAuthHeaders(true),
+      body: formData,
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || "Failed to create post");
-    return data;
+    return handleResponse(res);
+  },
+
+  updatePost: async (id, data) => {
+    const isFormData = data instanceof FormData;
+    const res = await fetch(`${API_BASE_URL}/posts/${id}`, {
+      method: "PUT",
+      headers: getAuthHeaders(isFormData),
+      body: isFormData ? data : JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
+
+  deletePost: async (id) => {
+    const res = await fetch(`${API_BASE_URL}/posts/${id}`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
   },
 
   votePost: async (id, type) => {
@@ -93,22 +156,43 @@ export const api = {
       headers: getAuthHeaders(),
       body: JSON.stringify({ type }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error("Vote failed");
-    return data;
+    return handleResponse(res);
   },
 
-  // Communities API
-  getCommunities: async () => {
-    const res = await fetch(`${API_BASE_URL}/communities`);
-    if (!res.ok) throw new Error("Failed to load communities");
-    return await res.json();
+  savePost: async (id) => {
+    const res = await fetch(`${API_BASE_URL}/posts/${id}/save`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  getSavedPosts: async () => {
+    const res = await fetch(`${API_BASE_URL}/posts/saved/all`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  // COMMUNITIES
+  getCommunities: async (search = "") => {
+    const query = search ? `?search=${encodeURIComponent(search)}` : "";
+    const res = await fetch(`${API_BASE_URL}/communities${query}`);
+    return handleResponse(res);
   },
 
   getCommunityByName: async (name) => {
     const res = await fetch(`${API_BASE_URL}/communities/${name}`);
-    if (!res.ok) throw new Error("Community not found");
-    return await res.json();
+    return handleResponse(res);
+  },
+
+  createCommunity: async (data) => {
+    const res = await fetch(`${API_BASE_URL}/communities`, {
+      method: "POST",
+      headers: getAuthHeaders(true),
+      body: data,
+    });
+    return handleResponse(res);
   },
 
   joinCommunity: async (name) => {
@@ -116,25 +200,23 @@ export const api = {
       method: "POST",
       headers: getAuthHeaders(),
     });
-    return await res.json();
+    return handleResponse(res);
   },
 
-  createCommunity: async (commData) => {
-    const res = await fetch(`${API_BASE_URL}/communities`, {
+  leaveCommunity: async (name) => {
+    const res = await fetch(`${API_BASE_URL}/communities/${name}/leave`, {
       method: "POST",
       headers: getAuthHeaders(),
-      body: JSON.stringify(commData),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || "Failed to create community");
-    return data;
+    return handleResponse(res);
   },
 
-  // Comments API
+  // COMMENTS
   getCommentsByPost: async (postId) => {
-    const res = await fetch(`${API_BASE_URL}/comments/post/${postId}`);
-    if (!res.ok) throw new Error("Failed to load comments");
-    return await res.json();
+    const res = await fetch(`${API_BASE_URL}/comments/post/${postId}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
   },
 
   createComment: async (commentData) => {
@@ -143,8 +225,146 @@ export const api = {
       headers: getAuthHeaders(),
       body: JSON.stringify(commentData),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || "Failed to create comment");
-    return data;
+    return handleResponse(res);
+  },
+
+  deleteComment: async (id) => {
+    const res = await fetch(`${API_BASE_URL}/comments/${id}`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  voteComment: async (id, type) => {
+    const res = await fetch(`${API_BASE_URL}/comments/${id}/vote`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ type }),
+    });
+    return handleResponse(res);
+  },
+
+  // CHAT SYSTEM
+  getChatMessages: async (chatType, recipientId, communityName) => {
+    const query = new URLSearchParams({
+      chatType,
+      recipientId: recipientId || "",
+      communityName: communityName || "",
+    }).toString();
+    const res = await fetch(`${API_BASE_URL}/chat/messages?${query}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  getChatUsers: async () => {
+    const res = await fetch(`${API_BASE_URL}/chat/users`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  // USERS & PROFILE
+  getTopContributors: async () => {
+    const res = await fetch(`${API_BASE_URL}/users/top-contributors`);
+    return handleResponse(res);
+  },
+
+  // REPORTS
+  createReport: async (reportData) => {
+    const res = await fetch(`${API_BASE_URL}/reports`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(reportData),
+    });
+    return handleResponse(res);
+  },
+
+  getReports: async () => {
+    const res = await fetch(`${API_BASE_URL}/reports`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  resolveReport: async (id, status) => {
+    const res = await fetch(`${API_BASE_URL}/reports/${id}`, {
+      method: "PUT",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ status }),
+    });
+    return handleResponse(res);
+  },
+
+  // ADMIN PANEL
+  getAdminStats: async () => {
+    const res = await fetch(`${API_BASE_URL}/admin/stats`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  getAdminUsers: async (search = "") => {
+    const query = search ? `?search=${encodeURIComponent(search)}` : "";
+    const res = await fetch(`${API_BASE_URL}/admin/users${query}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  toggleBanUser: async (id) => {
+    const res = await fetch(`${API_BASE_URL}/admin/users/${id}/ban`, {
+      method: "PUT",
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  updateUserRole: async (id, role) => {
+    const res = await fetch(`${API_BASE_URL}/admin/users/${id}/role`, {
+      method: "PUT",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ role }),
+    });
+    return handleResponse(res);
+  },
+
+  deletePostAdmin: async (id) => {
+    const res = await fetch(`${API_BASE_URL}/admin/posts/${id}`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  deleteCommentAdmin: async (id) => {
+    const res = await fetch(`${API_BASE_URL}/admin/comments/${id}`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  getAdminComments: async () => {
+    const res = await fetch(`${API_BASE_URL}/admin/comments`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  getAdminCommunities: async () => {
+    const res = await fetch(`${API_BASE_URL}/admin/communities`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  deleteCommunityAdmin: async (id) => {
+    const res = await fetch(`${API_BASE_URL}/admin/communities/${id}`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
   },
 };

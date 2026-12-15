@@ -3,21 +3,20 @@ import { Container, Spinner } from "react-bootstrap";
 import { useParams } from "react-router-dom";
 import PostCard from "../../components/PostCard";
 import { CommentForm, CommentList } from "../../components/Comments";
-import usePosts from "../../hooks/ussePosts";
+import usePosts from "../../hooks/usePosts";
 import useComments from "../../hooks/useComments";
 import { api } from "../../services/api";
 import "./PostDetail.css";
 
 const PostDetails = () => {
   const { id } = useParams();
-  const { getPostById } = usePosts();
+  const { posts, getPostById } = usePosts();
   const { comments, fetchCommentsForPost, addComment, deleteComment } = useComments();
 
   const [post, setPost] = useState(() => getPostById(id));
   const [loading, setLoading] = useState(!post);
 
   useEffect(() => {
-    // Sync post if missing from context
     const loadPost = async () => {
       const existing = getPostById(id);
       if (existing) {
@@ -39,7 +38,7 @@ const PostDetails = () => {
     if (id) {
       fetchCommentsForPost(id);
     }
-  }, [id]);
+  }, [id, posts]);
 
   if (loading) {
     return (

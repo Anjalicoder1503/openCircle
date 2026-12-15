@@ -1,41 +1,170 @@
-import { Card, ListGroup, Badge } from "react-bootstrap";
+import { Card, Spinner } from "react-bootstrap";
 import { FaFire } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 
-const communities = [
-  "programming",
-  "reactjs",
-  "gaming",
-  "webdev",
-];
+import { api } from "../../services/api";
+
+import "./RightSidebar.css";
+
 
 const TrendingCommunities = () => {
+
   const navigate = useNavigate();
 
-  return (
-    <Card className="sidebar-card mb-3 border-0 shadow-sm rounded-3">
-      <Card.Body>
-        <Card.Title className="fs-6 fw-bold mb-3 d-flex align-items-center gap-2">
-          <FaFire style={{ color: "#ff4500", fontSize: "18px" }} />
-          Trending Communities
-        </Card.Title>
+  const [communities,setCommunities] = useState([]);
 
-        <ListGroup variant="flush">
-          {communities.map((community) => (
-            <ListGroup.Item
-              key={community}
-              className="d-flex justify-content-between align-items-center px-0 py-2 border-bottom"
-              style={{ cursor: "pointer" }}
-              onClick={() => navigate(`/community/${community}`)}
-            >
-              <span className="fw-semibold text-dark small">r/{community}</span>
-              <Badge bg="warning" className="text-dark small">Visit</Badge>
-            </ListGroup.Item>
-          ))}
-        </ListGroup>
+  const [loading,setLoading] = useState(true);
+
+
+  useEffect(()=>{
+
+    const fetchCommunities = async()=>{
+
+      try{
+
+        const data = await api.getCommunities();
+
+        // latest / popular first
+        setCommunities(
+          data.slice(0,5)
+        );
+
+      }
+      catch(error){
+
+        console.log(
+          "Trending community error:",
+          error.message
+        );
+
+      }
+      finally{
+
+        setLoading(false);
+
+      }
+
+    };
+
+
+    fetchCommunities();
+
+
+  },[]);
+
+
+
+  return (
+
+    <Card className="sidebar-card mb-3">
+
+      <Card.Body>
+
+
+        <h6 className="sidebar-title">
+
+          <FaFire className="fire-icon"/>
+
+          Trending Communities
+
+        </h6>
+
+
+
+        {
+          loading ? (
+
+            <div className="text-center">
+
+              <Spinner
+                size="sm"
+              />
+
+            </div>
+
+
+          ) : communities.length===0 ? (
+
+            <small className="text-muted">
+              No communities yet
+            </small>
+
+
+          ) : (
+
+
+            communities.map((community)=>(
+
+
+              <div
+
+                key={
+                  community._id
+                }
+
+                className="community-item"
+
+                onClick={()=>{
+
+                  navigate(
+                    `/community/${community.name}`
+                  )
+
+                }}
+
+              >
+
+
+                <div>
+
+
+                  <div className="fw-semibold small">
+
+                    r/{community.name}
+
+                  </div>
+
+
+                  <small className="text-muted">
+
+                    {
+                      community.membersCount || 0
+                    }
+                    {" "}
+                    members
+
+                  </small>
+
+
+                </div>
+
+
+                <button>
+
+                  View
+
+                </button>
+
+
+              </div>
+
+
+            ))
+
+
+          )
+        }
+
+
       </Card.Body>
+
     </Card>
+
   );
+
+
 };
+
 
 export default TrendingCommunities;

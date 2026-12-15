@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Outlet, useLocation, useSearchParams } from "react-router-dom";
 import { Container, Row, Col } from "react-bootstrap";
 
 import Navbar from "../../components/Navbar";
@@ -9,13 +9,20 @@ import CreatePostModal from "../../components/CreatePostModal";
 
 const MainLayout = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const location = useLocation();
-
-  // Hide global right sidebar on community pages
   const hideRightSidebar =
     location.pathname === "/communities" ||
     location.pathname.startsWith("/community/");
+
+  useEffect(() => {
+    if (searchParams.get("create") === "true") {
+      setShowCreateModal(true);
+      searchParams.delete("create");
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   return (
     <>

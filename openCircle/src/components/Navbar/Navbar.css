@@ -101,3 +101,14 @@
     font-size: 18px;
   }
 }
+
+@media (max-width: 576px) {
+  .top-navbar .container-fluid {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .brand span {
+    display: none;
+  }
+}

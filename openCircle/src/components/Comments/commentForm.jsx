@@ -1,8 +1,13 @@
 import { Button, Form } from "react-bootstrap";
 import { useFormik } from "formik";
+import { useNavigate } from "react-router-dom";
 import { commentSchema } from "./validationSchema";
+import { useAuth } from "../../context/AuthContext";
 
 const CommentForm = ({ onSubmit }) => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
   const formik = useFormik({
     initialValues: {
       comment: "",
@@ -11,10 +16,30 @@ const CommentForm = ({ onSubmit }) => {
     validationSchema: commentSchema,
 
     onSubmit: (values, { resetForm }) => {
+      if (!user) {
+        navigate("/login");
+        return;
+      }
       onSubmit(values.comment);
       resetForm();
     },
   });
+
+  if (!user) {
+    return (
+      <div className="p-3 bg-light rounded-3 text-center my-3 border">
+        <p className="mb-2 text-muted small">Log in or sign up to leave a comment</p>
+        <div className="d-flex justify-content-center gap-2">
+          <Button size="sm" variant="outline-secondary" onClick={() => navigate("/login")}>
+            Log In
+          </Button>
+          <Button size="sm" variant="warning" className="text-white fw-bold" onClick={() => navigate("/register")}>
+            Sign Up
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   const isCommentEmpty = !formik.values.comment.trim();
 

@@ -11,7 +11,7 @@ export const CommentProvider = ({ children }) => {
     setLoading(true);
     try {
       const data = await api.getCommentsByPost(postId);
-      setComments(data);
+      setComments(data || []);
     } catch (error) {
       console.warn("Failed to fetch comments:", error);
     } finally {
@@ -21,7 +21,7 @@ export const CommentProvider = ({ children }) => {
 
   const addComment = async (postId, text, parentId = null) => {
     try {
-      const newComment = await api.createComment({ postId, content: text, parentId });
+      const newComment = await api.createComment({ postId, content: text, parentComment: parentId });
       setComments((prev) => [newComment, ...prev]);
       return newComment;
     } catch (error) {
@@ -30,16 +30,29 @@ export const CommentProvider = ({ children }) => {
     }
   };
 
-  const getCommentsByPostId = (postId) => {
-    return comments.filter(
-      (comment) => String(comment.postId) === String(postId)
-    );
+  const deleteComment = async (id) => {
+    try {
+      await api.deleteComment(id);
+      setComments((prev) =>
+        prev.filter((c) => String(c.id || c._id) !== String(id))
+      );
+    } catch (error) {
+      console.error("Failed to delete comment:", error);
+      throw error;
+    }
   };
 
-  const deleteComment = (id) => {
-    setComments((prev) =>
-      prev.filter((comment) => String(comment.id) !== String(id))
-    );
+  const voteComment = async (id, type) => {
+    try {
+      const updated = await api.voteComment(id, type);
+      setComments((prev) =>
+        prev.map((c) =>
+          String(c.id || c._id) === String(id) ? updated : c
+        )
+      );
+    } catch (error) {
+      console.error("Failed to vote comment:", error);
+    }
   };
 
   return (
@@ -49,8 +62,8 @@ export const CommentProvider = ({ children }) => {
         loading,
         fetchCommentsForPost,
         addComment,
-        getCommentsByPostId,
         deleteComment,
+        voteComment,
       }}
     >
       {children}

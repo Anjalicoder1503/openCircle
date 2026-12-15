@@ -4,6 +4,7 @@ import {
   FiTrendingUp,
   FiUsers,
   FiBookmark,
+  FiMessageSquare,
 } from "react-icons/fi";
 import "./sidebar.css";
 
@@ -22,16 +23,6 @@ const Sidebar = () => {
       >
         <FiHome />
         <span>Home</span>
-      </NavLink>
-
-      <NavLink
-        to="/"
-        className={({ isActive }) =>
-          `side-item ${isActive ? "active" : ""}`
-        }
-      >
-        <FiTrendingUp />
-        <span>Popular</span>
       </NavLink>
 
       <NavLink
@@ -57,6 +48,16 @@ const Sidebar = () => {
       >
         <FiBookmark />
         <span>Saved</span>
+      </NavLink>
+
+      <NavLink
+        to="/chat"
+        className={({ isActive }) =>
+          `side-item ${isActive ? "active" : ""}`
+        }
+      >
+        <FiMessageSquare />
+        <span>Chat Room</span>
       </NavLink>
 
       <div className="community-box mt-3 p-3 bg-light rounded-3">

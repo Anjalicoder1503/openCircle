@@ -7,10 +7,10 @@ import "./RightSidebar.css";
 const RightSidebar = () => {
   return (
     <aside className="right-sidebar">
+      <CreateCommunityCard />
       <TrendingCommunities />
       <TrendingPosts />
       <TopContributors />
-      <CreateCommunityCard />
     </aside>
   );
 };
