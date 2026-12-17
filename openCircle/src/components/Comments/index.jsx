@@ -1,3 +1,3 @@
-export { default as CommentForm } from "./CommentForm";
-export { default as CommentCard } from "./CommentCard";
-export { default as CommentList } from "./CommentList";
+export { default as CommentForm } from "./commentForm";
+export { default as CommentCard } from "./commentCard";
+export { default as CommentList } from "./commentList";
