@@ -1,4 +1,4 @@
-import CommentCard from "./CommentCard";
+import CommentCard from "./commentCard";
 
 const CommentList = ({ comments, onDelete }) => {
   if (comments.length === 0) {
