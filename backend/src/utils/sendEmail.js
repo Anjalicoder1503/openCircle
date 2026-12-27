@@ -1,15 +1,23 @@
+
 import dotenv from "dotenv";
 import nodemailer from "nodemailer";
 
 dotenv.config();
 
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
 
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASSWORD,
   },
+
+  requireTLS: true,
+  connectionTimeout: 20000,
+  greetingTimeout: 20000,
+  socketTimeout: 30000,
 });
 
 export const sendOtpEmail = async (email, otp) => {
@@ -38,7 +46,7 @@ export const sendOtpEmail = async (email, otp) => {
 
     console.log(`OTP email sent to: ${email}`);
   } catch (error) {
-    console.error("Email sending error:", error.message);
+    console.error("Email sending error:", error);
 
     throw new Error("Unable to send OTP email");
   }
